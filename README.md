@@ -6,11 +6,11 @@
 - **Participantes:**
   - Alex Alves Caitete
   - Luiz Sérgio Ribeiro Pereira
-  - Jonatas (`Jonatz15`)
+  - Jonatas 
   - Nildson Nascimento
   - Mateus Mesquita
-- **Turma:** *(preencher com a turma)*
-- **Disciplina:** *(preencher com o nome da disciplina — Unidade 2)*
+- **Turma:** *Análise e desenvolvimento de sistemas 3º periodo* 
+- **Disciplina:** *Back-and*
 
 ---
 
