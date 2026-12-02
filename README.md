@@ -5,7 +5,9 @@
 - **Projeto:** AgroConecta Caruaru
 - **Participantes:**
   - Alex Alves Caitete
+  - Arielle
   - Luiz Sérgio Ribeiro Pereira
+  - João Vitor
   - Jonatas 
   - Nildson Nascimento
   - Mateus Mesquita
