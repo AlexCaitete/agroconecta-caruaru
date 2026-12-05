@@ -16,7 +16,20 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .description(
                                 "API REST da plataforma AgroConecta Caruaru, " +
-                                        "que conecta produtores agrícolas e compradores."
+                                        "que conecta produtores agrícolas e compradores. " +
+
+                                        "A API está organizada nos seguintes módulos: " +
+
+                                        "Usuários: gerenciamento dos produtores e compradores cadastrados na plataforma. " +
+
+                                        "Culturas: gerenciamento do catálogo de culturas agrícolas. " +
+
+                                        "Lotes de Plantio: cadastro e acompanhamento dos lotes de produção agrícola. " +
+
+                                        "Demandas: gerenciamento das necessidades de compra dos compradores. " +
+
+                                        "Matchings: conexão entre lotes de plantio e demandas compatíveis, " +
+                                        "considerando cultura, prazo de entrega e volume disponível."
                         )
                 );
     }

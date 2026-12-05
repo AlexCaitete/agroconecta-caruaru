@@ -3,6 +3,8 @@ package br.com.agroconecta.caruaru.controller;
 import br.com.agroconecta.caruaru.dto.NovaCulturaRequest;
 import br.com.agroconecta.caruaru.model.CulturaCatalogo;
 import br.com.agroconecta.caruaru.service.CulturaCatalogoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/culturas")
+@Tag(
+        name = "Culturas",
+        description = "Gerenciamento do catálogo de culturas agrícolas"
+)
 public class CulturaCatalogoController {
 
     private final CulturaCatalogoService culturaService;
@@ -27,22 +33,38 @@ public class CulturaCatalogoController {
     }
 
     @GetMapping
+    @Operation(
+            summary = "Listar todas as culturas cadastradas",
+            description = "Retorna a lista completa de culturas disponíveis no catálogo."
+    )
     public ResponseEntity<List<CulturaCatalogo>> listar() {
         return ResponseEntity.ok(culturaService.listar());
     }
 
     @GetMapping("/{id}")
+    @Operation(
+            summary = "Buscar cultura por identificador",
+            description = "Busca uma cultura específica utilizando seu ID."
+    )
     public ResponseEntity<CulturaCatalogo> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(culturaService.buscarPorId(id));
     }
 
     @PostMapping
+    @Operation(
+            summary = "Cadastrar uma nova cultura",
+            description = "Registra uma nova cultura agrícola no catálogo."
+    )
     public ResponseEntity<CulturaCatalogo> cadastrar(@Valid @RequestBody NovaCulturaRequest request) {
         CulturaCatalogo criada = culturaService.cadastrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(criada);
     }
 
     @DeleteMapping("/{id}")
+    @Operation(
+            summary = "Remover uma cultura",
+            description = "Remove uma cultura do catálogo utilizando seu ID."
+    )
     public ResponseEntity<Void> remover(@PathVariable Long id) {
         culturaService.remover(id);
         return ResponseEntity.noContent().build();
