@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.List;
 
@@ -35,9 +36,22 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.listar(perfil));
     }
 
+    @GetMapping("/ativos")
+    public ResponseEntity<List<Usuario>> listarAtivos(
+            @RequestParam(required = false) PerfilUsuario perfil
+    ) {
+        return ResponseEntity.ok(usuarioService.listarAtivos(perfil));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Usuario> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
+    }
+
+    @PostMapping("/{id}/desativar")
+    public ResponseEntity<Usuario> desativar(@PathVariable Long id) {
+        Usuario desativado = usuarioService.desativar(id);
+        return ResponseEntity.ok(desativado);
     }
 
     @PostMapping
