@@ -1,6 +1,7 @@
 package br.com.agroconecta.caruaru.controller;
 
 import br.com.agroconecta.caruaru.dto.NovoMatchingRequest;
+import br.com.agroconecta.caruaru.model.LotePlantio;
 import br.com.agroconecta.caruaru.model.MatchingConexao;
 import br.com.agroconecta.caruaru.model.enums.StatusMatching;
 import br.com.agroconecta.caruaru.service.MatchingConexaoService;
@@ -32,6 +33,11 @@ public class MatchingConexaoController {
             @RequestParam(required = false) StatusMatching status
     ) {
         return ResponseEntity.ok(matchingService.listar(status));
+    }
+
+    @GetMapping("/sugestoes/{demandaId}")
+    public ResponseEntity<List<LotePlantio>> sugerirLotes(@PathVariable Long demandaId) {
+        return ResponseEntity.ok(matchingService.sugerirLotes(demandaId));
     }
 
     @GetMapping("/{id}")

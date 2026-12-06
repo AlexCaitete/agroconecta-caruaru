@@ -81,6 +81,10 @@ public class LotePlantioService {
         );
     }
 
+    public List<LotePlantio> listarPorProdutor(Long produtorId) {
+        return lotePlantioRepository.findByProdutorId(produtorId);
+    }
+
     public LotePlantio buscarPorId(Long id) {
         return lotePlantioRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Lote de plantio não encontrado para o id: " + id));

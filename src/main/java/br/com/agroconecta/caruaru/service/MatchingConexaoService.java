@@ -72,6 +72,16 @@ public class MatchingConexaoService {
         return matchingRepository.save(matching);
     }
 
+    public List<LotePlantio> sugerirLotes(Long demandaId) {
+        DemandaComprador demanda = demandaRepository.findById(demandaId)
+                .orElseThrow(() -> new NoSuchElementException("Demanda não encontrada para o id: " + demandaId));
+
+        return lotePlantioRepository.findByCulturaId(demanda.getCulturaId()).stream()
+                .filter(LotePlantio::estaDisponivelParaConexao)
+                .filter(lote -> !lote.getDataEstimadaColheita().isAfter(demanda.getDataLimiteEntrega()))
+                .toList();
+    }
+
     public MatchingConexao confirmar(Long id) {
         MatchingConexao matching = buscarPorId(id);
         matching.confirmar();

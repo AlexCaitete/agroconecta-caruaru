@@ -77,9 +77,19 @@ public class DemandaCompradorService {
         );
     }
 
+    public List<DemandaComprador> listarPorComprador(Long compradorId) {
+        return demandaRepository.findByCompradorId(compradorId);
+    }
+
     public DemandaComprador buscarPorId(Long id) {
         return demandaRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Demanda não encontrada para o id: " + id));
+    }
+
+    public DemandaComprador encerrar(Long id) {
+        DemandaComprador demanda = buscarPorId(id);
+        demanda.encerrar();
+        return demandaRepository.save(demanda);
     }
 
     public void remover(Long id) {

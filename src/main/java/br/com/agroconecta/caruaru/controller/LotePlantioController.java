@@ -41,6 +41,11 @@ public class LotePlantioController {
         return ResponseEntity.ok(lotePlantioService.listarDisponiveis());
     }
 
+    @GetMapping("/produtor/{produtorId}")
+    public ResponseEntity<List<LotePlantio>> listarPorProdutor(@PathVariable Long produtorId) {
+        return ResponseEntity.ok(lotePlantioService.listarPorProdutor(produtorId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<LotePlantio> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(lotePlantioService.buscarPorId(id));

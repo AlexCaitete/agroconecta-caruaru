@@ -40,6 +40,11 @@ public class DemandaCompradorController {
         return ResponseEntity.ok(demandaService.listarAbertas());
     }
 
+    @GetMapping("/comprador/{compradorId}")
+    public ResponseEntity<List<DemandaComprador>> listarPorComprador(@PathVariable Long compradorId) {
+        return ResponseEntity.ok(demandaService.listarPorComprador(compradorId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<DemandaComprador> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(demandaService.buscarPorId(id));
@@ -49,6 +54,11 @@ public class DemandaCompradorController {
     public ResponseEntity<DemandaComprador> cadastrar(@Valid @RequestBody NovaDemandaRequest request) {
         DemandaComprador criada = demandaService.cadastrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(criada);
+    }
+
+    @PostMapping("/{id}/encerrar")
+    public ResponseEntity<DemandaComprador> encerrar(@PathVariable Long id) {
+        return ResponseEntity.ok(demandaService.encerrar(id));
     }
 
     @DeleteMapping("/{id}")

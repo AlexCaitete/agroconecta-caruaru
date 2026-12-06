@@ -93,6 +93,13 @@ public class DemandaComprador {
         }
     }
 
+    public void encerrar() {
+        if (status == StatusDemanda.ATENDIDA || status == StatusDemanda.ENCERRADA) {
+            throw new IllegalStateException("Não é possível encerrar uma demanda com status " + status + ".");
+        }
+        this.status = StatusDemanda.ENCERRADA;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
