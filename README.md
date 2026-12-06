@@ -5,12 +5,14 @@
 - **Projeto:** AgroConecta Caruaru
 - **Participantes:**
   - Alex Alves Caitete
+  - Arielle
   - Luiz Sérgio Ribeiro Pereira
-  - Jonatas (`Jonatz15`)
+  - João Vitor
+  - Jonatas 
   - Nildson Nascimento
   - Mateus Mesquita
-- **Turma:** *(preencher com a turma)*
-- **Disciplina:** *(preencher com o nome da disciplina — Unidade 2)*
+- **Turma:** *Análise e desenvolvimento de sistemas 3º periodo* 
+- **Disciplina:** *Back-and*
 
 ---
 
