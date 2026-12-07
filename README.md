@@ -81,8 +81,8 @@ Banco de dados SQLite (agroconecta.db)
 ## 6. Persistência
 
 - **Entidades persistidas no SQLite com Hibernate:** todas as 5 entidades do sistema são persistidas — `Usuario`, `CulturaCatalogo`, `LotePlantio`, `DemandaComprador` e também a entidade de fluxo `MatchingConexao` (nenhuma entidade fica apenas em memória).
-- **Local do arquivo do banco:** `agroconecta.db`, criado automaticamente na raiz do projeto na primeira execução (`jdbc:sqlite:agroconecta.db`).
-- **Criação automática das tabelas:** na inicialização, o Spring Boot executa automaticamente o script [schema.sql](src/main/resources/schema.sql) (`spring.sql.init.mode=always`), que cria todas as 5 tabelas com `CREATE TABLE IF NOT EXISTS` e chaves primárias `INTEGER PRIMARY KEY AUTOINCREMENT`. Na primeira inicialização, `InicializadorDadosCaruaru` também popula as 8 culturas iniciais caso a tabela esteja vazia.
+- **Local do arquivo do banco:** `backend/agroconecta.db`, criado automaticamente dentro da pasta `backend/` na primeira execução (`jdbc:sqlite:agroconecta.db`).
+- **Criação automática das tabelas:** na inicialização, o Spring Boot executa automaticamente o script [schema.sql](backend/src/main/resources/schema.sql) (`spring.sql.init.mode=always`), que cria todas as 5 tabelas com `CREATE TABLE IF NOT EXISTS` e chaves primárias `INTEGER PRIMARY KEY AUTOINCREMENT`. Na primeira inicialização, `InicializadorDadosCaruaru` também popula as 8 culturas iniciais caso a tabela esteja vazia.
 - **Comportamento ao reiniciar a aplicação:** como todas as entidades (inclusive `MatchingConexao`) são gravadas no `agroconecta.db`, todos os cadastros, conexões e alterações de estado (como a redução de `volumeDisponivel` e mudança de status para `COMERCIALIZADO` ou `ATENDIDA`) permanecem salvos após encerrar e reiniciar a aplicação.
 
 ---
@@ -112,17 +112,18 @@ Com **Hibernate** (usado neste projeto via Spring Data JPA e `JpaRepository`), o
 
 ```bash
 git clone https://github.com/AlexCaitete/agroconecta-caruaru.git
-cd agroconecta-caruaru
+cd agroconecta-caruaru/backend
 ./mvnw spring-boot:run
 ```
 
 No Windows (PowerShell ou CMD):
 
 ```powershell
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Na primeira execução, o arquivo `agroconecta.db` é criado automaticamente na raiz do projeto, com todas as tabelas e as 8 culturas iniciais de Caruaru.
+Na primeira execução, o arquivo `agroconecta.db` é criado automaticamente dentro da pasta `backend/`, com todas as tabelas e as 8 culturas iniciais de Caruaru.
 
 - **URL base da API:** `http://localhost:8080/api`
 - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
@@ -195,12 +196,14 @@ Na primeira execução, o arquivo `agroconecta.db` é criado automaticamente na 
 ## 10. Como executar os testes
 
 ```bash
+cd backend
 ./mvnw test
 ```
 
 No Windows:
 
 ```powershell
+cd backend
 .\mvnw.cmd test
 ```
 
@@ -212,71 +215,74 @@ Os testes utilizam um banco SQLite em memória isolado (`jdbc:sqlite:file:agroco
 
 ```text
 caruaru/
-├── pom.xml
 ├── README.md
 ├── INSTRUCOES_AVALIACAO_U2.md
-└── src/
-    ├── main/
-    │   ├── java/br/com/agroconecta/caruaru/
-    │   │   ├── CaruaruApplication.java
-    │   │   ├── config/
-    │   │   │   ├── InicializadorDadosCaruaru.java
-    │   │   │   └── OpenApiConfig.java
-    │   │   ├── controller/
-    │   │   │   ├── CulturaCatalogoController.java
-    │   │   │   ├── DemandaCompradorController.java
-    │   │   │   ├── GlobalExceptionHandler.java
-    │   │   │   ├── LotePlantioController.java
-    │   │   │   ├── MatchingConexaoController.java
-    │   │   │   └── UsuarioController.java
-    │   │   ├── dto/
-    │   │   │   ├── ErroResposta.java
-    │   │   │   ├── NovaCulturaRequest.java
-    │   │   │   ├── NovaDemandaRequest.java
-    │   │   │   ├── NovoLotePlantioRequest.java
-    │   │   │   ├── NovoMatchingRequest.java
-    │   │   │   └── NovoUsuarioRequest.java
-    │   │   ├── model/
-    │   │   │   ├── CulturaCatalogo.java
-    │   │   │   ├── DemandaComprador.java
-    │   │   │   ├── LotePlantio.java
-    │   │   │   ├── MatchingConexao.java
-    │   │   │   ├── Usuario.java
-    │   │   │   └── enums/
-    │   │   │       ├── PerfilUsuario.java
-    │   │   │       ├── StatusDemanda.java
-    │   │   │       ├── StatusLotePlantio.java
-    │   │   │       ├── StatusMatching.java
-    │   │   │       └── TipoDemanda.java
-    │   │   ├── repository/
-    │   │   │   ├── CulturaCatalogoRepository.java
-    │   │   │   ├── DemandaCompradorRepository.java
-    │   │   │   ├── LotePlantioRepository.java
-    │   │   │   ├── MatchingConexaoRepository.java
-    │   │   │   └── UsuarioRepository.java
-    │   │   └── service/
-    │   │       ├── CulturaCatalogoService.java
-    │   │       ├── DemandaCompradorService.java
-    │   │       ├── LotePlantioService.java
-    │   │       ├── MatchingConexaoService.java
-    │   │       └── UsuarioService.java
-    │   └── resources/
-    │       ├── application.properties
-    │       └── schema.sql
-    └── test/
-        ├── java/br/com/agroconecta/caruaru/
-        │   ├── CaruaruApplicationTests.java
-        │   ├── PersistenciaIntegracaoTest.java
-        │   ├── controller/
-        │   │   └── ApiRestIntegracaoTest.java
-        │   └── service/
-        │       ├── CulturaCatalogoServiceTest.java
-        │       ├── DemandaCompradorServiceTest.java
-        │       ├── LotePlantioServiceTest.java
-        │       ├── MatchingConexaoServiceTest.java
-        │       └── UsuarioServiceTest.java
-        └── resources/
-            └── application.properties
+├── frontend/                              # Protótipo web (React/Vite — usado em outra disciplina)
+└── backend/                               # API REST Back-End avaliada na Unidade 2
+    ├── pom.xml
+    ├── mvnw / mvnw.cmd
+    └── src/
+        ├── main/
+        │   ├── java/br/com/agroconecta/caruaru/
+        │   │   ├── CaruaruApplication.java
+        │   │   ├── config/
+        │   │   │   ├── InicializadorDadosCaruaru.java
+        │   │   │   └── OpenApiConfig.java
+        │   │   ├── controller/
+        │   │   │   ├── CulturaCatalogoController.java
+        │   │   │   ├── DemandaCompradorController.java
+        │   │   │   ├── GlobalExceptionHandler.java
+        │   │   │   ├── LotePlantioController.java
+        │   │   │   ├── MatchingConexaoController.java
+        │   │   │   └── UsuarioController.java
+        │   │   ├── dto/
+        │   │   │   ├── ErroResposta.java
+        │   │   │   ├── NovaCulturaRequest.java
+        │   │   │   ├── NovaDemandaRequest.java
+        │   │   │   ├── NovoLotePlantioRequest.java
+        │   │   │   ├── NovoMatchingRequest.java
+        │   │   │   └── NovoUsuarioRequest.java
+        │   │   ├── model/
+        │   │   │   ├── CulturaCatalogo.java
+        │   │   │   ├── DemandaComprador.java
+        │   │   │   ├── LotePlantio.java
+        │   │   │   ├── MatchingConexao.java
+        │   │   │   ├── Usuario.java
+        │   │   │   └── enums/
+        │   │   │       ├── PerfilUsuario.java
+        │   │   │       ├── StatusDemanda.java
+        │   │   │       ├── StatusLotePlantio.java
+        │   │   │       ├── StatusMatching.java
+        │   │   │       └── TipoDemanda.java
+        │   │   ├── repository/
+        │   │   │   ├── CulturaCatalogoRepository.java
+        │   │   │   ├── DemandaCompradorRepository.java
+        │   │   │   ├── LotePlantioRepository.java
+        │   │   │   ├── MatchingConexaoRepository.java
+        │   │   │   └── UsuarioRepository.java
+        │   │   └── service/
+        │   │       ├── CulturaCatalogoService.java
+        │   │       ├── DemandaCompradorService.java
+        │   │       ├── LotePlantioService.java
+        │   │       ├── MatchingConexaoService.java
+        │   │       └── UsuarioService.java
+        │   └── resources/
+        │       ├── application.properties
+        │       └── schema.sql
+        └── test/
+            ├── java/br/com/agroconecta/caruaru/
+            │   ├── CaruaruApplicationTests.java
+            │   ├── PersistenciaIntegracaoTest.java
+            │   ├── controller/
+            │   │   └── ApiRestIntegracaoTest.java
+            │   └── service/
+            │       ├── CulturaCatalogoServiceTest.java
+            │       ├── DemandaCompradorServiceTest.java
+            │       ├── LotePlantioServiceTest.java
+            │       ├── MatchingConexaoServiceTest.java
+            │       └── UsuarioServiceTest.java
+            └── resources/
+                └── application.properties
 ```
 
 ---
@@ -302,7 +308,7 @@ caruaru/
 | Nildson Nascimento          | Padronização global de erros (`ErroResposta` / `GlobalExceptionHandler`), filtro de culturas por nome e `CulturaCatalogoServiceTest` |
 | João Vitor                  | Consultas por produtor/comprador, sugestões de matching, encerramento de demandas e `DemandaCompradorServiceTest`            |
 | Arielle                     | Gestão de usuários ativos, desativação, regra de integridade na remoção, `UsuarioServiceTest` e atualização do README        |
-| Mateus Mesquita             | Protótipo de interface visual (Figma Make — mantido em branch separada `feature/interface-mateus`, fora do escopo da U2)     |
+| Mateus Mesquita             | Interface web React/Vite (organizada na pasta `frontend/`, utilizada em disciplina paralela, fora do escopo da U2)          |
 
 ---
 
