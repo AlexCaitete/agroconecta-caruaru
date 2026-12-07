@@ -4,35 +4,38 @@
 
 - **Projeto:** AgroConecta Caruaru
 - **Participantes:**
-  - Alex Alves Caitete
-  - Arielle
-  - Luiz Sérgio Ribeiro Pereira
-  - João Vitor
-  - Jonatas 
-  - Nildson Nascimento
-  - Mateus Mesquita
-- **Turma:** *Análise e desenvolvimento de sistemas 3º periodo* 
-- **Disciplina:** *Back-and*
+    - Alex Alves Caitete
+    - Arielle
+    - Luiz Sérgio Ribeiro Pereira
+    - João Vitor
+    - Jonatas
+    - Nildson Nascimento
+    - Mateus Mesquita
+- **Turma:** _Análise e desenvolvimento de sistemas 3º periodo_
+- **Disciplina:** _Back-and_
 
 ---
 
 ## 2. Descrição
 
 ### Problema
+
 Pequenos produtores rurais da região de Caruaru-PE enfrentam dificuldade para dar visibilidade à sua safra prevista e conectar sua produção diretamente a compradores locais (mercados, restaurantes, CEACA e editais públicos como PAA e PNAE). Por outro lado, compradores têm dificuldade para localizar oferta compatível em volume, cultura e prazo de entrega.
 
 ### Quem utilizaria o sistema
+
 - **Produtores rurais (`PRODUTOR`):** cadastram lotes de plantio com cultura, data de plantio e volume estimado.
 - **Compradores (`COMPRADOR`):** cadastram demandas de compra com volume necessário e data limite de entrega.
 
 ### Objetivo da aplicação
+
 Disponibilizar uma **API REST Back-End** em Java com Spring Boot, SQLite e Hibernate capaz de gerenciar usuários (produtores e compradores), catálogo de culturas, lotes de plantio, demandas de compra e conexões de **matching**, garantindo validação de regras de negócio e persistência real em banco de dados local.
 
 ---
 
 ## 3. Funcionalidades
 
-- **Usuários (`/api/usuarios`):** cadastro (`PRODUTOR` ou `COMPRADOR`), listagem geral, listagem filtrada por perfil (`?perfil=PRODUTOR`), busca por ID e remoção.
+- **Usuários (`/api/usuarios`):** cadastro (`PRODUTOR` ou `COMPRADOR`), listagem geral, listagem filtrada por perfil (`?perfil=PRODUTOR`), listagem de usuários ativos (`GET /api/usuarios/ativos`), listagem de ativos filtrada por perfil (`GET /api/usuarios/ativos?perfil=PRODUTOR` ou `COMPRADOR`), busca por ID (`GET /api/usuarios/{id}`), desativação (`POST /api/usuarios/{id}/desativar`) e remoção (`DELETE /api/usuarios/{id}`), com verificação de vínculos com lotes e demandas.
 - **Catálogo de Culturas (`/api/culturas`):** pré-carga automática de culturas regionais de Caruaru na primeira inicialização (Macaxeira, Milho Verde, Feijão Carioca, Tomate, Coentro, Alface, Inhame e Batata-doce), além de cadastro, listagem, busca por ID e remoção.
 - **Lotes de Plantio (`/api/lotes-plantio`):** cadastro com cálculo automático da data estimada de colheita, listagem geral, filtro por status/cultura, rota dedicada de lotes disponíveis (`/api/lotes-plantio/disponiveis`), busca por ID e remoção.
 - **Demandas de Compradores (`/api/demandas`):** cadastro de demanda comercial ou edital (PAA/PNAE), listagem geral, filtro por status, rota dedicada de demandas abertas (`/api/demandas/abertas`), busca por ID e remoção.
@@ -43,13 +46,15 @@ Disponibilizar uma **API REST Back-End** em Java com Spring Boot, SQLite e Hiber
 ## 4. Regras de Negócio
 
 1. **E-mail único por usuário:** não é permitido cadastrar dois usuários com o mesmo e-mail (`400 Bad Request`).
-2. **Apenas produtores cadastram lotes e previsão automática de colheita:** somente um usuário com perfil `PRODUTOR` pode cadastrar um `LotePlantio`; o volume estimado deve ser maior que zero e a `dataEstimadaColheita` é calculada automaticamente somando o `cicloMedioDias` da cultura à `dataPlantio`.
-3. **Apenas compradores cadastram demandas com prazo válido:** somente um usuário com perfil `COMPRADOR` pode cadastrar uma `DemandaComprador`; o volume necessário deve ser maior que zero e a `dataLimiteEntrega` não pode ser anterior à data atual.
-4. **Compatibilidade de cultura no matching (fluxo):** não é permitido conectar um `LotePlantio` e uma `DemandaComprador` de culturas diferentes (`409 Conflict`).
-5. **Compatibilidade de prazo no matching (fluxo):** a `dataEstimadaColheita` do lote não pode ultrapassar a `dataLimiteEntrega` da demanda (`409 Conflict`).
-6. **Controle de disponibilidade e volume (fluxo):** o volume solicitado não pode exceder o `volumeDisponivel` do lote nem o volume restante da demanda; lotes `COMERCIALIZADO`/`PERDIDO` e demandas `ATENDIDA`/`ENCERRADA` não aceitam novas conexões (`409 Conflict`).
-7. **Mudança de estado persistida no banco (fluxo):** ao registrar um matching, o `volumeDisponivel` do lote é abatido (alterando o status para `COMERCIALIZADO` quando chega a zero) e o `volumeAtendido` da demanda é incrementado (alterando o status para `PARCIALMENTE_ATENDIDA` ou `ATENDIDA`), gravando tudo no SQLite.
-8. **Transição controlada na finalização/cancelamento (fluxo):** somente conexões com status `PENDENTE` podem ser confirmadas ou canceladas; ao cancelar, o volume reservado é devolvido ao lote e estornado da demanda no banco de dados.
+2. **Desativação de usuários:** usuários podem ser desativados, alterando seu estado para inativo. Não é permitido desativar novamente um usuário que já esteja inativo (`409 Conflict`).
+3. **Integridade na remoção de usuários:** não é permitido remover usuários que possuam lotes de plantio ou demandas vinculadas (`409 Conflict`).
+4. **Apenas produtores cadastram lotes e previsão automática de colheita:** somente um usuário com perfil `PRODUTOR` pode cadastrar um `LotePlantio`; o volume estimado deve ser maior que zero e a `dataEstimadaColheita` é calculada automaticamente somando o `cicloMedioDias` da cultura à `dataPlantio`.
+5. **Apenas compradores cadastram demandas com prazo válido:** somente um usuário com perfil `COMPRADOR` pode cadastrar uma `DemandaComprador`; o volume necessário deve ser maior que zero e a `dataLimiteEntrega` não pode ser anterior à data atual.
+6. **Compatibilidade de cultura no matching (fluxo):** não é permitido conectar um `LotePlantio` e uma `DemandaComprador` de culturas diferentes (`409 Conflict`).
+7. **Compatibilidade de prazo no matching (fluxo):** a `dataEstimadaColheita` do lote não pode ultrapassar a `dataLimiteEntrega` da demanda (`409 Conflict`).
+8. **Controle de disponibilidade e volume (fluxo):** o volume solicitado não pode exceder o `volumeDisponivel` do lote nem o volume restante da demanda; lotes `COMERCIALIZADO`/`PERDIDO` e demandas `ATENDIDA`/`ENCERRADA` não aceitam novas conexões (`409 Conflict`).
+9. **Mudança de estado persistida no banco (fluxo):** ao registrar um matching, o `volumeDisponivel` do lote é abatido (alterando o status para `COMERCIALIZADO` quando chega a zero) e o `volumeAtendido` da demanda é incrementado (alterando o status para `PARCIALMENTE_ATENDIDA` ou `ATENDIDA`), gravando tudo no SQLite.
+10. **Transição controlada na finalização/cancelamento (fluxo):** somente conexões com status `PENDENTE` podem ser confirmadas ou canceladas; ao cancelar, o volume reservado é devolvido ao lote e estornado da demanda no banco de dados.
 
 ---
 
@@ -124,54 +129,64 @@ Na primeira execução, o arquivo `agroconecta.db` é criado automaticamente na 
 ### Exemplo rápido de fluxo (cadastro → matching → erro de regra)
 
 1. Cadastrar produtor (`POST /api/usuarios`):
+
 ```json
 {
-  "nomeCompleto": "João da Silva",
-  "telefone": "81999990001",
-  "email": "joao@caruaru.br",
-  "comunidadeBairro": "Sítio Peladas",
-  "perfil": "PRODUTOR"
+    "nomeCompleto": "João da Silva",
+    "telefone": "81999990001",
+    "email": "joao@caruaru.br",
+    "comunidadeBairro": "Sítio Peladas",
+    "perfil": "PRODUTOR"
 }
 ```
+
 2. Cadastrar comprador (`POST /api/usuarios`):
+
 ```json
 {
-  "nomeCompleto": "Mercado Central Caruaru",
-  "telefone": "81999990002",
-  "email": "compras@mercadocentral.br",
-  "comunidadeBairro": "Centro",
-  "perfil": "COMPRADOR"
+    "nomeCompleto": "Mercado Central Caruaru",
+    "telefone": "81999990002",
+    "email": "compras@mercadocentral.br",
+    "comunidadeBairro": "Centro",
+    "perfil": "COMPRADOR"
 }
 ```
+
 3. Cadastrar lote de plantio (`POST /api/lotes-plantio`) usando `culturaId: 2` (Milho Verde):
+
 ```json
 {
-  "produtorId": 1,
-  "culturaId": 2,
-  "nomeLote": "Lote Milho Safra 2026",
-  "dataPlantio": "2026-10-01",
-  "volumeEstimado": 500.0
+    "produtorId": 1,
+    "culturaId": 2,
+    "nomeLote": "Lote Milho Safra 2026",
+    "dataPlantio": "2026-10-01",
+    "volumeEstimado": 500.0
 }
 ```
+
 4. Cadastrar demanda (`POST /api/demandas`):
+
 ```json
 {
-  "compradorId": 2,
-  "culturaId": 2,
-  "volumeNecessario": 500.0,
-  "dataLimiteEntrega": "2027-02-01",
-  "tipoDemanda": "COMERCIAL_PRIVADA",
-  "observacoes": "Entrega na feira central"
+    "compradorId": 2,
+    "culturaId": 2,
+    "volumeNecessario": 500.0,
+    "dataLimiteEntrega": "2027-02-01",
+    "tipoDemanda": "COMERCIAL_PRIVADA",
+    "observacoes": "Entrega na feira central"
 }
 ```
+
 5. Registrar matching (`POST /api/matchings`):
+
 ```json
 {
-  "lotePlantioId": 1,
-  "demandaCompradorId": 1,
-  "volumeAtendido": 500.0
+    "lotePlantioId": 1,
+    "demandaCompradorId": 1,
+    "volumeAtendido": 500.0
 }
 ```
+
 6. Finalizar/confirmar matching (`POST /api/matchings/1/confirmar`).
 
 ---
@@ -251,7 +266,8 @@ caruaru/
         │   ├── PersistenciaIntegracaoTest.java
         │   └── service/
         │       ├── LotePlantioServiceTest.java
-        │       └── MatchingConexaoServiceTest.java
+        │       ├── MatchingConexaoServiceTest.java
+        │       └── UsuarioServiceTest.java
         └── resources/
             ├── application.properties
             └── schema.sql
@@ -271,21 +287,24 @@ caruaru/
 
 ## 13. Participação dos integrantes
 
-| Integrante | Contribuições |
-|---|---|
-| Alex Alves Caitete | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README |
-| Luiz Sérgio Ribeiro Pereira | Regra de previsão automática de colheita e módulo inicial de lotes de plantio |
-| Jonatas (`Jonatz15`) | Configuração do Swagger/OpenAPI e validação de endpoints |
-| Nildson Nascimento | Configurações iniciais de projeto e ajustes de back-end |
-| Mateus Mesquita | Protótipo visual inicial (Figma Make — mantido em `frontend/`, fora do escopo avaliado na U2) |
+| Integrante                  | Contribuições                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Alex Alves Caitete          | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README |
+| Luiz Sérgio Ribeiro Pereira | Regra de previsão automática de colheita e módulo inicial de lotes de plantio                                 |
+| Jonatas (`Jonatz15`)        | Configuração do Swagger/OpenAPI e validação de endpoints                                                      |
+| Nildson Nascimento          | Configurações iniciais de projeto e ajustes de back-end                                                       |
+| Mateus Mesquita             | Protótipo visual inicial (Figma Make — mantido em `frontend/`, fora do escopo avaliado na U2)                 |
+| Arielle                     | Implementação e testes das funcionalidades de usuários ativos e desativação.                                  |
 
 ---
 
 ## 14. Uso de Inteligência Artificial
 
-- **Ferramenta utilizada:** Google Antigravity (assistente de programação com IA).
+- **Ferramentas utilizadas:**
+    - Google Antigravity: assistente de programação com IA.
+    - ChatGPT: utilizado como apoio para esclarecer dúvidas técnicas, orientar a implementação das funcionalidades de usuários e auxiliar na criação e validação dos testes.
 - **Finalidade:** análise de aderência do repositório às instruções da Unidade 2, apoio na refatoração das camadas (`dto`, `service`, `controller`), geração inicial dos testes JUnit e estruturação do `README.md`.
 - **Prompts principais utilizados:**
-  - *"Analise o que já foi feito no projeto comparando com as instruções da Unidade 2, identifique o que precisa mudar, o que aproveitar e o que ainda falta."*
-  - *"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo, implemente DTOs, Services, Controllers, testes JUnit e README."*
+    - _"Analise o que já foi feito no projeto comparando com as instruções da Unidade 2, identifique o que precisa mudar, o que aproveitar e o que ainda falta."_
+    - _"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo, implemente DTOs, Services, Controllers, testes JUnit e README."_
 - **Revisão e adaptação:** todo o código sugerido foi revisado pelo grupo quanto às regras de negócio do domínio AgroConecta Caruaru, validações HTTP, persistência no SQLite e execução dos testes automatizados via `mvnw test`.

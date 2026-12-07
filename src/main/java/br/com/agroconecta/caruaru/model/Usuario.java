@@ -63,6 +63,14 @@ public class Usuario {
         return PerfilUsuario.COMPRADOR.equals(this.perfil);
     }
 
+    public void desativar() {
+        if (Boolean.FALSE.equals(this.ativo)) {
+            throw new IllegalStateException("O usuário já está inativo.");
+        }
+
+        this.ativo = false;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
