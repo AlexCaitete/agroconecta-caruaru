@@ -320,5 +320,5 @@ caruaru/
 - **Finalidade:** análise de aderência do repositório às instruções da Unidade 2, apoio na refatoração das camadas (`dto`, `service`, `controller`), geração inicial dos testes JUnit e estruturação do `README.md`.
 - **Prompts principais utilizados:**
     - _"Analise o que já foi feito no projeto comparando com as instruções da Unidade 2, identifique o que precisa mudar, o que aproveitar e o que ainda falta."_
-    - _"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo, implemente DTOs, Services, Controllers, testes JUnit e README."_
+    - _"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo. "_
 - **Revisão e adaptação:** todo o código sugerido foi revisado pelo grupo quanto às regras de negócio do domínio AgroConecta Caruaru, validações HTTP, persistência no SQLite e execução dos testes automatizados via `mvnw test`.
