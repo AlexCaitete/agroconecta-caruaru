@@ -1,7 +1,9 @@
 package br.com.agroconecta.caruaru.controller;
 
+import br.com.agroconecta.caruaru.dto.ErroResposta;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,33 +15,41 @@ import java.util.NoSuchElementException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String MENSAGEM_CORPO_INVALIDO =
+            "O corpo da requisição é inválido. Verifique se o JSON está bem formado "
+                    + "e se os valores dos campos (datas, números e opções como o perfil) estão corretos.";
+
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(NoSuchElementException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("erro", ex.getMessage()));
+    public ResponseEntity<ErroResposta> handleNotFound(NoSuchElementException ex) {
+        return responder(HttpStatus.NOT_FOUND, ErroResposta.de(HttpStatus.NOT_FOUND, ex.getMessage()));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("erro", ex.getMessage()));
+    public ResponseEntity<ErroResposta> handleBadRequest(IllegalArgumentException ex) {
+        return responder(HttpStatus.BAD_REQUEST, ErroResposta.de(HttpStatus.BAD_REQUEST, ex.getMessage()));
     }
 
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, Object>> handleConflict(IllegalStateException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("erro", ex.getMessage()));
+    public ResponseEntity<ErroResposta> handleConflict(IllegalStateException ex) {
+        return responder(HttpStatus.CONFLICT, ErroResposta.de(HttpStatus.CONFLICT, ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErroResposta> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> campos = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(error -> campos.put(error.getField(), error.getDefaultMessage()));
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("erro", "Dados inválidos na requisição.");
-        body.put("campos", campos);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        return responder(HttpStatus.BAD_REQUEST,
+                ErroResposta.de(HttpStatus.BAD_REQUEST, "Dados inválidos na requisição.", campos));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErroResposta> handleCorpoInvalido(HttpMessageNotReadableException ex) {
+        return responder(HttpStatus.BAD_REQUEST, ErroResposta.de(HttpStatus.BAD_REQUEST, MENSAGEM_CORPO_INVALIDO));
+    }
+
+    private ResponseEntity<ErroResposta> responder(HttpStatus status, ErroResposta corpo) {
+        return ResponseEntity.status(status).body(corpo);
     }
 }

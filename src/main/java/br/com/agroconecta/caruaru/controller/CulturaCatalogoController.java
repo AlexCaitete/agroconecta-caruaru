@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -34,11 +35,13 @@ public class CulturaCatalogoController {
 
     @GetMapping
     @Operation(
-            summary = "Listar todas as culturas cadastradas",
-            description = "Retorna a lista completa de culturas disponíveis no catálogo."
+            summary = "Listar culturas",
+            description = "Retorna todas as culturas ou filtra pelo nome (ex.: ?nome=milho)."
     )
-    public ResponseEntity<List<CulturaCatalogo>> listar() {
-        return ResponseEntity.ok(culturaService.listar());
+    public ResponseEntity<List<CulturaCatalogo>> listar(
+            @RequestParam(required = false) String nome
+    ) {
+        return ResponseEntity.ok(culturaService.listar(nome));
     }
 
     @GetMapping("/{id}")

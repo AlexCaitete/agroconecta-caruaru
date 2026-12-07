@@ -34,7 +34,14 @@ public class CulturaCatalogoService {
     }
 
     public List<CulturaCatalogo> listar() {
-        return culturaRepository.findAll();
+        return listar(null);
+    }
+
+    public List<CulturaCatalogo> listar(String nome) {
+        if (nome == null || nome.isBlank()) {
+            return culturaRepository.findAll();
+        }
+        return culturaRepository.findByNomeContainingIgnoreCase(nome.trim());
     }
 
     public CulturaCatalogo buscarPorId(Long id) {
