@@ -11,8 +11,8 @@
     - Jonatas
     - Nildson Nascimento
     - Mateus Mesquita
-- **Turma:** _Análise e desenvolvimento de sistemas 3º periodo_
-- **Disciplina:** _Back-and_
+- **Turma:** _Análise e Desenvolvimento de Sistemas — 3º período_
+- **Disciplina:** _Back-End_
 
 ---
 
@@ -36,10 +36,10 @@ Disponibilizar uma **API REST Back-End** em Java com Spring Boot, SQLite e Hiber
 ## 3. Funcionalidades
 
 - **Usuários (`/api/usuarios`):** cadastro (`PRODUTOR` ou `COMPRADOR`), listagem geral, listagem filtrada por perfil (`?perfil=PRODUTOR`), listagem de usuários ativos (`GET /api/usuarios/ativos`), listagem de ativos filtrada por perfil (`GET /api/usuarios/ativos?perfil=PRODUTOR` ou `COMPRADOR`), busca por ID (`GET /api/usuarios/{id}`), desativação (`POST /api/usuarios/{id}/desativar`) e remoção (`DELETE /api/usuarios/{id}`), com verificação de vínculos com lotes e demandas.
-- **Catálogo de Culturas (`/api/culturas`):** pré-carga automática de culturas regionais de Caruaru na primeira inicialização (Macaxeira, Milho Verde, Feijão Carioca, Tomate, Coentro, Alface, Inhame e Batata-doce), além de cadastro, listagem, busca por ID e remoção.
-- **Lotes de Plantio (`/api/lotes-plantio`):** cadastro com cálculo automático da data estimada de colheita, listagem geral, filtro por status/cultura, rota dedicada de lotes disponíveis (`/api/lotes-plantio/disponiveis`), busca por ID e remoção.
-- **Demandas de Compradores (`/api/demandas`):** cadastro de demanda comercial ou edital (PAA/PNAE), listagem geral, filtro por status, rota dedicada de demandas abertas (`/api/demandas/abertas`), busca por ID e remoção.
-- **Conexões de Matching (`/api/matchings`):** registro de conexão entre lote e demanda (`POST /api/matchings`), confirmação (`POST /api/matchings/{id}/confirmar`), cancelamento com estorno de volume (`POST /api/matchings/{id}/cancelar`), listagem com filtro por status e busca por ID.
+- **Catálogo de Culturas (`/api/culturas`):** pré-carga automática de culturas regionais de Caruaru na primeira inicialização (Macaxeira, Milho Verde, Feijão Carioca, Tomate, Coentro, Alface, Inhame e Batata-doce), além de cadastro, listagem geral, filtro por nome (`GET /api/culturas?nome=milho`), busca por ID e remoção.
+- **Lotes de Plantio (`/api/lotes-plantio`):** cadastro com cálculo automático da data estimada de colheita, listagem geral, filtro por status/cultura, rota dedicada de lotes disponíveis (`/api/lotes-plantio/disponiveis`), consulta por produtor (`GET /api/lotes-plantio/produtor/{produtorId}`), busca por ID e remoção.
+- **Demandas de Compradores (`/api/demandas`):** cadastro de demanda comercial ou edital (PAA/PNAE), listagem geral, filtro por status, rota dedicada de demandas abertas (`/api/demandas/abertas`), consulta por comprador (`GET /api/demandas/comprador/{compradorId}`), encerramento (`POST /api/demandas/{id}/encerrar`), busca por ID e remoção.
+- **Conexões de Matching (`/api/matchings`):** registro de conexão entre lote e demanda (`POST /api/matchings`), sugestão automática de lotes compatíveis para uma demanda (`GET /api/matchings/sugestoes/{demandaId}`), confirmação (`POST /api/matchings/{id}/confirmar`), cancelamento com estorno de volume (`POST /api/matchings/{id}/cancelar`), listagem com filtro por status e busca por ID.
 
 ---
 
@@ -55,6 +55,7 @@ Disponibilizar uma **API REST Back-End** em Java com Spring Boot, SQLite e Hiber
 8. **Controle de disponibilidade e volume (fluxo):** o volume solicitado não pode exceder o `volumeDisponivel` do lote nem o volume restante da demanda; lotes `COMERCIALIZADO`/`PERDIDO` e demandas `ATENDIDA`/`ENCERRADA` não aceitam novas conexões (`409 Conflict`).
 9. **Mudança de estado persistida no banco (fluxo):** ao registrar um matching, o `volumeDisponivel` do lote é abatido (alterando o status para `COMERCIALIZADO` quando chega a zero) e o `volumeAtendido` da demanda é incrementado (alterando o status para `PARCIALMENTE_ATENDIDA` ou `ATENDIDA`), gravando tudo no SQLite.
 10. **Transição controlada na finalização/cancelamento (fluxo):** somente conexões com status `PENDENTE` podem ser confirmadas ou canceladas; ao cancelar, o volume reservado é devolvido ao lote e estornado da demanda no banco de dados.
+11. **Encerramento controlado de demandas:** demandas abertas podem ser encerradas manualmente (`POST /api/demandas/{id}/encerrar`), mas demandas já `ATENDIDA` ou `ENCERRADA` não podem ser encerradas novamente (`409 Conflict`).
 
 ---
 
@@ -229,6 +230,7 @@ caruaru/
     │   │   │   ├── MatchingConexaoController.java
     │   │   │   └── UsuarioController.java
     │   │   ├── dto/
+    │   │   │   ├── ErroResposta.java
     │   │   │   ├── NovaCulturaRequest.java
     │   │   │   ├── NovaDemandaRequest.java
     │   │   │   ├── NovoLotePlantioRequest.java
@@ -259,18 +261,22 @@ caruaru/
     │   │       ├── MatchingConexaoService.java
     │   │       └── UsuarioService.java
     │   └── resources/
-    │       └── application.properties
+    │       ├── application.properties
+    │       └── schema.sql
     └── test/
         ├── java/br/com/agroconecta/caruaru/
         │   ├── CaruaruApplicationTests.java
         │   ├── PersistenciaIntegracaoTest.java
+        │   ├── controller/
+        │   │   └── ApiRestIntegracaoTest.java
         │   └── service/
+        │       ├── CulturaCatalogoServiceTest.java
+        │       ├── DemandaCompradorServiceTest.java
         │       ├── LotePlantioServiceTest.java
         │       ├── MatchingConexaoServiceTest.java
         │       └── UsuarioServiceTest.java
         └── resources/
-            ├── application.properties
-            └── schema.sql
+            └── application.properties
 ```
 
 ---
@@ -282,19 +288,21 @@ caruaru/
 3. **Previsão de safra:** implementação inicial do cálculo de previsão de colheita e CRUD de lotes (`feat/sergio-previsao-safra`, PR #3).
 4. **Documentação interativa da API:** configuração do Swagger / OpenAPI (`test/jonatas-integracao-api`, PR #5).
 5. **Adequação ao escopo da Unidade 2:** consolidação das 5 entidades principais, remoção de autenticação/JWT fora do escopo, padronização das camadas (`controller`, `dto`, `service`, `repository`, `model`), implementação do motor de matching, suíte de testes JUnit e documentação completa no `README.md`.
+6. **Evolução colaborativa da API e cobertura de testes (PRs #8, #9, #10 e #11):** testes de integração HTTP com `MockMvc` e anotações Swagger (Jonatas), padronização de `ErroResposta`, filtro de culturas por nome e testes de `CulturaCatalogoService` (Nildson), consultas por produtor/comprador, sugestões de matching, encerramento de demandas e testes de `DemandaCompradorService` (João Vitor), e gestão de usuários ativos/desativação, regra de remoção segura e testes de `UsuarioService` (Arielle).
 
 ---
 
 ## 13. Participação dos integrantes
 
-| Integrante                  | Contribuições                                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Alex Alves Caitete          | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README |
-| Luiz Sérgio Ribeiro Pereira | Regra de previsão automática de colheita e módulo inicial de lotes de plantio                                 |
-| Jonatas (`Jonatz15`)        | Configuração do Swagger/OpenAPI e validação de endpoints                                                      |
-| Nildson Nascimento          | Configurações iniciais de projeto e ajustes de back-end                                                       |
-| Mateus Mesquita             | Protótipo visual inicial (Figma Make — mantido em `frontend/`, fora do escopo avaliado na U2)                 |
-| Arielle                     | Implementação e testes das funcionalidades de usuários ativos e desativação.                                  |
+| Integrante                  | Contribuições                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Alex Alves Caitete          | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README                |
+| Luiz Sérgio Ribeiro Pereira | Regra de previsão automática de colheita e módulo inicial de lotes de plantio                                                |
+| Jonatas (`Jonatz15`)        | Configuração do Swagger/OpenAPI, anotações dos endpoints e testes de integração HTTP (`ApiRestIntegracaoTest` com `MockMvc`) |
+| Nildson Nascimento          | Padronização global de erros (`ErroResposta` / `GlobalExceptionHandler`), filtro de culturas por nome e `CulturaCatalogoServiceTest` |
+| João Vitor                  | Consultas por produtor/comprador, sugestões de matching, encerramento de demandas e `DemandaCompradorServiceTest`            |
+| Arielle                     | Gestão de usuários ativos, desativação, regra de integridade na remoção, `UsuarioServiceTest` e atualização do README        |
+| Mateus Mesquita             | Protótipo de interface visual (Figma Make — mantido em branch separada `feature/interface-mateus`, fora do escopo da U2)     |
 
 ---
 
