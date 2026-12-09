@@ -5,12 +5,12 @@
 - **Projeto:** AgroConecta Caruaru
 - **Participantes:**
     - Alex Alves Caitete
-    - Arielle
+    - Arielle Domingos
+    - João Vitor Moreira dos Santos
+    - Jonatas Lima
     - Luiz Sérgio Ribeiro Pereira
-    - João Vitor
-    - Jonatas
-    - Nildson Nascimento
     - Mateus Mesquita
+    - Nildson Nascimento
 - **Turma:** _Análise e Desenvolvimento de Sistemas — 3º período_
 - **Disciplina:** _Back-End_
 
@@ -294,21 +294,22 @@ caruaru/
 3. **Previsão de safra:** implementação inicial do cálculo de previsão de colheita e CRUD de lotes (`feat/sergio-previsao-safra`, PR #3).
 4. **Documentação interativa da API:** configuração do Swagger / OpenAPI (`test/jonatas-integracao-api`, PR #5).
 5. **Adequação ao escopo da Unidade 2:** consolidação das 5 entidades principais, remoção de autenticação/JWT fora do escopo, padronização das camadas (`controller`, `dto`, `service`, `repository`, `model`), implementação do motor de matching, suíte de testes JUnit e documentação completa no `README.md`.
-6. **Evolução colaborativa da API e cobertura de testes (PRs #8, #9, #10 e #11):** testes de integração HTTP com `MockMvc` e anotações Swagger (Jonatas), padronização de `ErroResposta`, filtro de culturas por nome e testes de `CulturaCatalogoService` (Nildson), consultas por produtor/comprador, sugestões de matching, encerramento de demandas e testes de `DemandaCompradorService` (João Vitor), e gestão de usuários ativos/desativação, regra de remoção segura e testes de `UsuarioService` (Arielle).
+6. **Evolução colaborativa da API e cobertura de testes (PRs #8, #9, #10 e #11):** testes de integração HTTP com `MockMvc` e anotações Swagger (Jonatas Lima), padronização de `ErroResposta`, filtro de culturas por nome e testes de `CulturaCatalogoService` (Nildson Nascimento), consultas por produtor/comprador, sugestões de matching, encerramento de demandas e testes de `DemandaCompradorService` (João Vitor Moreira dos Santos), e gestão de usuários ativos/desativação, regra de remoção segura e testes de `UsuarioService` (Arielle Domingos).
+7. **Organização final do repositório:** separação em diretórios independentes (`backend/` para a API REST da Unidade 2 e `frontend/` para o protótipo web de disciplina paralela), revisão final da documentação e validação dos 31 testes automatizados.
 
 ---
 
 ## 13. Participação dos integrantes
 
-| Integrante                  | Contribuições                                                                                                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Alex Alves Caitete          | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README                |
-| Luiz Sérgio Ribeiro Pereira | Regra de previsão automática de colheita e módulo inicial de lotes de plantio                                                |
-| Jonatas (`Jonatz15`)        | Configuração do Swagger/OpenAPI, anotações dos endpoints e testes de integração HTTP (`ApiRestIntegracaoTest` com `MockMvc`) |
-| Nildson Nascimento          | Padronização global de erros (`ErroResposta` / `GlobalExceptionHandler`), filtro de culturas por nome e `CulturaCatalogoServiceTest` |
-| João Vitor                  | Consultas por produtor/comprador, sugestões de matching, encerramento de demandas e `DemandaCompradorServiceTest`            |
-| Arielle                     | Gestão de usuários ativos, desativação, regra de integridade na remoção, `UsuarioServiceTest` e atualização do README        |
-| Mateus Mesquita             | Interface web React/Vite (organizada na pasta `frontend/`, utilizada em disciplina paralela, fora do escopo da U2)          |
+| Integrante                    | Contribuições                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Alex Alves Caitete            | Setup Spring Boot + SQLite/Hibernate, modelagem de entidades/repositórios, motor de matching, testes e README                |
+| Arielle Domingos              | Gestão de usuários ativos, desativação, regra de integridade na remoção, `UsuarioServiceTest` e atualização do README        |
+| João Vitor Moreira dos Santos | Consultas por produtor/comprador, sugestões de matching, encerramento de demandas e `DemandaCompradorServiceTest`            |
+| Jonatas Lima                  | Configuração do Swagger/OpenAPI, anotações dos endpoints e testes de integração HTTP (`ApiRestIntegracaoTest` com `MockMvc`) |
+| Luiz Sérgio Ribeiro Pereira   | Regra de previsão automática de colheita e módulo inicial de lotes de plantio                                                |
+| Mateus Mesquita               | Interface web React/Vite (organizada na pasta `frontend/`, utilizada em disciplina paralela, fora do escopo da U2)           |
+| Nildson Nascimento            | Padronização global de erros (`ErroResposta` / `GlobalExceptionHandler`), filtro de culturas por nome e `CulturaCatalogoServiceTest` |
 
 ---
 
@@ -320,5 +321,5 @@ caruaru/
 - **Finalidade:** análise de aderência do repositório às instruções da Unidade 2, apoio na refatoração das camadas (`dto`, `service`, `controller`), geração inicial dos testes JUnit e estruturação do `README.md`.
 - **Prompts principais utilizados:**
     - _"Analise o que já foi feito no projeto comparando com as instruções da Unidade 2, identifique o que precisa mudar, o que aproveitar e o que ainda falta."_
-    - _"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo. "_
+    - _"Reorganize o backend mantendo JpaRepository e incluindo Usuario (produtor e comprador), remova segurança/JWT e entidades fora do escopo."_
 - **Revisão e adaptação:** todo o código sugerido foi revisado pelo grupo quanto às regras de negócio do domínio AgroConecta Caruaru, validações HTTP, persistência no SQLite e execução dos testes automatizados via `mvnw test`.
